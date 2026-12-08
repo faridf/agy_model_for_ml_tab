@@ -1,0 +1,8 @@
+contract = "qei-repro/1"
+image = "cpu-tabular"
+train = "train.py"
+predict = "predict.py"
+lock = "requirements.lock"
+seeds = [0, 1]
+minutes_per_fold = 5
+outside_data = false

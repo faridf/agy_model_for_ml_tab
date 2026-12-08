@@ -1,0 +1,255 @@
+{
+  "schema": "qei-ml-submission/1",
+  "team": "HydridePhysics-Antigravity",
+  "code_url": "https://github.com/faridf/agy_model_for_ml_tab",
+  "models": {
+    "tc-k-random-1": {
+      "round_id": "tc-k-random-1",
+      "target": "tc",
+      "unit": "K",
+      "repro_contract": "qei-repro/1",
+      "repro_image": "cpu-tabular",
+      "model_card": {
+        "name": "HydridePhysics-DualScale-K",
+        "team": "HydridePhysics-Antigravity",
+        "summary": "Physics-informed multi-family tree ensemble (CatBoost, LightGBM, XGBoost, HistGBDT) trained jointly in Kelvin, sqrt(Tc), and log10(Tc) scales using strictly the 35 board sandbox columns expanded into 135 deterministic physics descriptors: volumetric two-channel Hopfield DOS (H-H vs M-H), Hopfield A0_H scaling, closed-shell +/-1e VEC and opposite host/donor electronegativity chemistry, local-ELF molecularity gate, and smooth low-P regime-inversion interactions. Fully reproducible inside the pinned cpu-tabular sandbox.",
+        "model_class": "ensemble",
+        "inputs_used": [
+          "structure",
+          "pressure",
+          "dos",
+          "elf",
+          "composition"
+        ],
+        "training_data": {
+          "description": "Board bundle entries.csv and features.csv (2,115 Tc-scored entries) trained strictly out-of-fold on the tc-k-random-1 round folds (2 repeats x 5 folds, canonical training row order); zero outside data.",
+          "outside_data": false
+        },
+        "settings": {
+          "n_features": 135,
+          "families": [
+            "CatBoostRegressor",
+            "LGBMRegressor",
+            "XGBRegressor",
+            "HistGradientBoostingRegressor"
+          ],
+          "target_scales": [
+            "kelvin",
+            "sqrt_kelvin",
+            "log10_kelvin"
+          ],
+          "weights": {
+            "cb_k": 0.25,
+            "cb_sq": 0.25,
+            "lgb_k": 0.1,
+            "lgb_sq": 0.14,
+            "lgb_lg": 0.04,
+            "xgb_k": 0.09,
+            "xgb_sq": 0.08,
+            "hgb_sq": 0.05
+          },
+          "image": "cpu-tabular"
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "training_scale": "other",
+        "ai_assistance": "Designed, implemented, and validated with Google Antigravity AI assistant based on systematic hydride physics discovery across the lab database.",
+        "known_limits": "Random split allows same chemical system at neighboring pressures across train/test; predictions are clipped at 0 K and do not explicitly model anharmonicity, spin polarization, or variable-DOS Coulomb retardation beyond static descriptors."
+      },
+      "reproduce": {
+        "code_url": "https://github.com/faridf/agy_model_for_ml_tab",
+        "predict_command": "python3 -s predict.py",
+        "train_command": "python3 -s train.py"
+      },
+      "local_oof_verification": {
+        "scores": {
+          "all": {
+            "r2_k": 0.829,
+            "mae_k": 10.73,
+            "rmse_k": 22.92,
+            "mae_k_lt_100": 7.37,
+            "r2_k_single": 0.826,
+            "spearman": 0.8342,
+            "r2_log10": 0.684,
+            "hit_rate_cens": 0.0138
+          },
+          "dft_primary": {
+            "r2_k": 0.8528,
+            "mae_k": 7.42,
+            "rmse_k": 17.48,
+            "mae_k_lt_100": 5.36,
+            "r2_k_single": 0.7847,
+            "spearman": 0.7859,
+            "r2_log10": 0.6375,
+            "hit_rate_cens": 0.0154
+          }
+        },
+        "seconds_10folds": 144.2,
+        "determinism_max_abs_diff": 0.0,
+        "shuffle_canary_r2": -0.0606,
+        "shuffle_canary_spearman": 0.0662
+      }
+    },
+    "tc-open-1_pure_sandbox": {
+      "round_id": "tc-open-1",
+      "target": "tc",
+      "unit": "log10_K",
+      "model_card": {
+        "name": "HydridePhysics-PowerScale-Sys",
+        "team": "HydridePhysics-Antigravity",
+        "summary": "Physics-informed multi-family tree ensemble (CatBoost, LightGBM, XGBoost, ExtraTrees) using strictly the 35 board descriptors expanded into 135 deterministic physics features (volumetric two-channel H-H/M-H DOS, Hopfield A0_H scaling, closed-shell +/-1e VEC, opposite host/donor electronegativity, local-ELF molecularity gate, and low-P regime interactions). Variance-stabilized sqrt(Tc) and Tc^0.25 training mitigates MSE distortion from left-censored <=0.1 K floor entries on unseen chemical systems.",
+        "model_class": "ensemble",
+        "inputs_used": [
+          "structure",
+          "pressure",
+          "dos",
+          "elf",
+          "composition"
+        ],
+        "training_data": {
+          "description": "Board bundle entries.csv and features.csv (2,115 Tc-scored entries) trained strictly out-of-fold on splits.json 'systems' split (2 repeats x 5 folds by chemical_system); zero outside data.",
+          "outside_data": false
+        },
+        "settings": {
+          "n_features": 135,
+          "families": [
+            "CatBoostRegressor",
+            "LGBMRegressor",
+            "XGBRegressor",
+            "ExtraTreesRegressor"
+          ],
+          "target_scales": [
+            "sqrt_kelvin",
+            "pow025_kelvin",
+            "log10_kelvin"
+          ],
+          "weights": {
+            "cb_sq": 0.22,
+            "cb_p25": 0.16,
+            "cb_lg": 0.08,
+            "lgb_sq": 0.15,
+            "lgb_p25": 0.11,
+            "lgb_lg": 0.06,
+            "xgb_sq": 0.08,
+            "xgb_p25": 0.07,
+            "et_p25": 0.07
+          },
+          "image": "cpu-tabular"
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "training_scale": "other",
+        "ai_assistance": "Designed, implemented, and validated with Google Antigravity AI assistant based on systematic hydride physics discovery across the lab database.",
+        "known_limits": "Does not include energy-resolved PDOS bandwidth (W_H_occ) or 3D ELF H-shell asymmetry beyond the 35 board columns; cannot detect soft-mode collapse or magnetic pair-breaking from static descriptors alone."
+      },
+      "reproduce": {
+        "code_url": "https://github.com/faridf/agy_model_for_ml_tab",
+        "predict_command": "python3 -s predict.py",
+        "train_command": "python3 -s train.py"
+      },
+      "local_oof_verification": {
+        "scores": {
+          "all": {
+            "r2": 0.6653,
+            "mae": 0.3132,
+            "factor": 2.057,
+            "spearman": 0.8091,
+            "hit_rate_cens": 0.0
+          },
+          "dft_primary": {
+            "r2": 0.6294,
+            "mae": 0.3101,
+            "factor": 2.042,
+            "spearman": 0.7587,
+            "hit_rate_cens": 0.0
+          }
+        }
+      }
+    },
+    "tc-open-1_lab_pdos_elf": {
+      "round_id": "tc-open-1",
+      "target": "tc",
+      "unit": "log10_K",
+      "model_card": {
+        "name": "HydridePhysics-LabPDOS-ELF-Sys",
+        "team": "HydridePhysics-Antigravity",
+        "summary": "Multimodal extension of HydridePhysics-PowerScale-Sys adding 25 static DFT descriptors extracted directly from the lab's energy-resolved pdos.csv and pp8_elf.cube artifacts (occupied H-1s bandwidth W_H_occ, windowed volumetric M-H channel C_MH_w025/V, passive metal-d fraction at E_F, ligand-field offset Delta_eps(H-M_d), vHs sharpness R_vHs, pseudogap floor pg_min, ELF H-shell asymmetry, and zero-parameter S_LP/S_AllP scores). Trained strictly out-of-fold on splits.json 'systems' with power-scale targets.",
+        "model_class": "ensemble",
+        "inputs_used": [
+          "structure",
+          "pressure",
+          "dos",
+          "pdos_energy_resolved",
+          "elf",
+          "composition"
+        ],
+        "training_data": {
+          "description": "Board bundle entries.csv and features.csv (2,115 Tc-scored entries) augmented with 25 static DFT descriptors extracted from the lab's own validated pdos.csv (n=1,537 matched) and pp8_elf.cube (n=778 matched) files; trained strictly out-of-fold on splits.json 'systems' split.",
+          "outside_data": true,
+          "overlap_rule": "No external Tc labels or external structures were added. The 25 lab-derived features (W_H_occ, eps_H_occ, delta_eps_H_minus_Md, delta_eps_H_minus_M, frac_M_d/p/s_ef, windowed N_tot/N_H/D_bar/C_MH_w025_pv, R_vHs_tot/H_w025, pg_min, pg_asym, O_HM/HH_EF1_pv, elf_h_asym_max/mean, elf_frac_weakcov/gt08, elf_h_shell_mean, elf_mh_saddle_max, S_LP_exact, S_AllP_exact) are strictly label-free single-structure static DFT properties extracted from each entry's own lab pdos.csv and pp8_elf.cube artifacts via lab_material_ids. Training folds strictly exclude all held-out chemical_system entries of each systems split fold; median imputation for ExtraTrees is fit inside each training fold only."
+        },
+        "settings": {
+          "n_features": 160,
+          "board_plus_physics_features": 135,
+          "lab_derived_pdos_elf_features": 25,
+          "families": [
+            "CatBoostRegressor",
+            "LGBMRegressor",
+            "XGBRegressor",
+            "ExtraTreesRegressor"
+          ],
+          "target_scales": [
+            "sqrt_kelvin",
+            "pow025_kelvin",
+            "log10_kelvin"
+          ],
+          "weights": {
+            "cb_sq": 0.22,
+            "cb_p25": 0.16,
+            "cb_lg": 0.08,
+            "lgb_sq": 0.15,
+            "lgb_p25": 0.11,
+            "lgb_lg": 0.06,
+            "xgb_sq": 0.08,
+            "xgb_p25": 0.07,
+            "et_p25": 0.07
+          }
+        },
+        "seeds": [
+          0,
+          1
+        ],
+        "training_scale": "other",
+        "ai_assistance": "Designed, implemented, and validated with Google Antigravity AI assistant based on systematic hydride physics discovery across the lab database.",
+        "known_limits": "Lab energy-resolved PDOS and ELF cubes are missing for ~27% and ~63% of board entries respectively (handled natively by tree splits / in-fold median imputation); USPP/PAW ELF saddles show ~0.04 MAE in light p-block hydrides; not re-runnable in the 35-column sandbox without attaching raw lab artifacts."
+      },
+      "reproduce": {
+        "code_url": "https://github.com/faridf/agy_model_for_ml_tab",
+        "predict_command": "python3 train_multimodal_open1.py --entries entries.csv --features features.csv --splits splits.json --inputs-json tc-open-1_inputs.json --lab-features lab_pdos_elf_features.csv --out-csv oof_predictions.csv",
+        "train_command": "python3 train_multimodal_open1.py --entries entries.csv --features features.csv --splits splits.json --inputs-json tc-open-1_inputs.json --lab-features lab_pdos_elf_features.csv --out-csv oof_predictions.csv"
+      },
+      "local_oof_verification": {
+        "scores": {
+          "all": {
+            "r2": 0.6774,
+            "mae": 0.305,
+            "factor": 2.018,
+            "spearman": 0.8247,
+            "hit_rate_cens": 0.0
+          },
+          "dft_primary": {
+            "r2": 0.6436,
+            "mae": 0.3019,
+            "factor": 2.004,
+            "spearman": 0.7787,
+            "hit_rate_cens": 0.0
+          }
+        }
+      }
+    }
+  }
+}
